@@ -1,0 +1,12 @@
+# Motor bazlı bölmeler — FD001
+
+Kaynak: `train_FD001.txt` · seed=42 · oranlar: %70 / %15 / %15
+
+| Küme | Kullanım | Motor sayısı | Motor numaraları |
+|---|---|---|---|
+| train | Eğitim — model eğitimi ve tüm ön işleme istatistikleri | 70 | 1, 2, 4, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 23, 24, 30, 31, 32, 33, 35, 36, 37, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 50, 54, 55, 56, 59, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 73, 74, 75, 76, 78, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 94, 96, 97, 99 |
+| val | Doğrulama — model seçimi ve hiperparametre ayarı | 15 | 3, 19, 22, 25, 26, 28, 34, 43, 51, 53, 57, 60, 72, 82, 93 |
+| cal | Kalibrasyon — yalnızca conformal tahmin aralıkları | 15 | 5, 8, 27, 29, 38, 52, 58, 62, 77, 79, 80, 81, 95, 98, 100 |
+| test | Resmî test (`test_FD001.txt`) — yalnızca nihai raporlama | 100 | 1–100 (NASA'nın ayırdığı motorlar) |
+
+Aynı motor birden fazla kümede yer almaz; kontrolü: [`leakage_FD001.md`](leakage_FD001.md).

@@ -1,0 +1,92 @@
+[
+  {
+    "kontrol": "Eğitim ∩ doğrulama motorları boş",
+    "sonuc": "GECTI",
+    "detay": "kesişim=[]"
+  },
+  {
+    "kontrol": "Eğitim ∩ kalibrasyon motorları boş",
+    "sonuc": "GECTI",
+    "detay": "kesişim=[]"
+  },
+  {
+    "kontrol": "Doğrulama ∩ kalibrasyon motorları boş",
+    "sonuc": "GECTI",
+    "detay": "kesişim=[]"
+  },
+  {
+    "kontrol": "Bölmeler tüm eğitim dosyası motorlarını kapsıyor",
+    "sonuc": "GECTI",
+    "detay": "train=70, val=15, cal=15, toplam=100"
+  },
+  {
+    "kontrol": "Aynı seed ile bölme aynı sonucu veriyor",
+    "sonuc": "GECTI",
+    "detay": "seed=42"
+  },
+  {
+    "kontrol": "Çalışma koşulu kümelemesi sadece eğitim motorlarında fit edildi",
+    "sonuc": "GECTI",
+    "detay": "fit_rows=14908"
+  },
+  {
+    "kontrol": "Normalizasyon istatistikleri sadece eğitim motorlarında fit edildi",
+    "sonuc": "GECTI",
+    "detay": "fit_rows=14908"
+  },
+  {
+    "kontrol": "Normalizasyon istatistikleri eğitim satırlarından birebir yeniden üretiliyor",
+    "sonuc": "GECTI",
+    "detay": ""
+  },
+  {
+    "kontrol": "Resmî test motorları hiçbir fit işleminde kullanılmadı",
+    "sonuc": "GECTI",
+    "detay": "test yalnızca transform + son pencere"
+  },
+  {
+    "kontrol": "train pencereleri yalnızca train motorlarından",
+    "sonuc": "GECTI",
+    "detay": "motor sayısı=70"
+  },
+  {
+    "kontrol": "val pencereleri yalnızca val motorlarından",
+    "sonuc": "GECTI",
+    "detay": "motor sayısı=15"
+  },
+  {
+    "kontrol": "cal pencereleri yalnızca cal motorlarından",
+    "sonuc": "GECTI",
+    "detay": "motor sayısı=15"
+  },
+  {
+    "kontrol": "Test: motor başına tam 1 pencere",
+    "sonuc": "GECTI",
+    "detay": "pencere=100, test motoru=100"
+  },
+  {
+    "kontrol": "train etiketleri [0, 125] aralığında",
+    "sonuc": "GECTI",
+    "detay": "min=0, max=125"
+  },
+  {
+    "kontrol": "val etiketleri [0, 125] aralığında",
+    "sonuc": "GECTI",
+    "detay": "min=0, max=125"
+  },
+  {
+    "kontrol": "cal etiketleri [0, 125] aralığında",
+    "sonuc": "GECTI",
+    "detay": "min=0, max=125"
+  },
+  {
+    "kontrol": "test etiketleri [0, 125] aralığında",
+    "sonuc": "GECTI",
+    "detay": "min=7, max=125"
+  },
+  {
+    "kontrol": "Pencerelerde NaN / sonsuz değer yok",
+    "sonuc": "GECTI",
+    "detay": ""
+  }
+]
