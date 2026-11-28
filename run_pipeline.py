@@ -109,6 +109,7 @@ def process_dataset(name: str, cfg: Config) -> dict:
     }
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "splits.json").write_text(json.dumps(splits, indent=2), encoding="utf-8")
+    write_split_report(name, cfg, splits, meta["test_units"])
 
     # 6) sızıntı kontrolü
     checks = run_checks(
@@ -138,6 +139,30 @@ def process_dataset(name: str, cfg: Config) -> dict:
     }
 
 
+def write_split_report(name, cfg: Config, splits, test_units):
+    """Motor bazlı bölmeleri depoda görünecek şekilde reports/ altına yazar."""
+    cfg.report_dir.mkdir(parents=True, exist_ok=True)
+    (cfg.report_dir / f"bolmeler_{name}.json").write_text(
+        json.dumps({**splits, "test": test_units}, indent=2), encoding="utf-8")
+    roles = {
+        "train": "Eğitim — model eğitimi ve tüm ön işleme istatistikleri",
+        "val": "Doğrulama — model seçimi ve hiperparametre ayarı",
+        "cal": "Kalibrasyon — yalnızca conformal tahmin aralıkları",
+    }
+    lines = [f"# Motor bazlı bölmeler — {name}", "",
+             f"Kaynak: `train_{name}.txt` · seed={cfg.seed} · oranlar: "
+             f"%{round((1 - cfg.val_frac - cfg.cal_frac) * 100)} / %{round(cfg.val_frac * 100)} / "
+             f"%{round(cfg.cal_frac * 100)}", "",
+             "| Küme | Kullanım | Motor sayısı | Motor numaraları |", "|---|---|---|---|"]
+    for k, desc in roles.items():
+        lines.append(f"| {k} | {desc} | {len(splits[k])} | {', '.join(map(str, splits[k]))} |")
+    lines.append(f"| test | Resmî test (`test_{name}.txt`) — yalnızca nihai raporlama | {len(test_units)} | "
+                 f"1–{max(test_units)} (NASA'nın ayırdığı motorlar) |")
+    lines += ["", "Aynı motor birden fazla kümede yer almaz; kontrolü: "
+              f"[`leakage_{name}.md`](leakage_{name}.md)."]
+    (cfg.report_dir / f"bolmeler_{name}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def write_summary(rows, cfg: Config):
     df = pd.DataFrame(rows).drop(columns="_fail")
     header = "| " + " | ".join(df.columns) + " |"
@@ -148,8 +173,8 @@ def write_summary(rows, cfg: Config):
         f"Ayarlar: pencere={cfg.window}, RUL tavanı={cfg.rul_cap}, "
         f"doğrulama={cfg.val_frac}, kalibrasyon={cfg.cal_frac}, seed={cfg.seed}", "",
         header, sep, *body, "",
-        "Ayrıntılar: `reports/leakage_<FD>.md`, `reports/eda/<FD>/eda_ozet.md`, "
-        "`data/processed/<FD>/meta.json`",
+        "Ayrıntılar: `reports/bolmeler_<FD>.md` (motor bölmeleri), `reports/leakage_<FD>.md` "
+        "(sızıntı kontrolü), `reports/eda/<FD>/eda_ozet.md` (EDA)",
     ])
     cfg.report_dir.mkdir(parents=True, exist_ok=True)
     (cfg.report_dir / "pipeline_ozet.md").write_text(text + "\n", encoding="utf-8")

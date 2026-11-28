@@ -34,6 +34,7 @@ def test_pipeline_end_to_end(tmp_path):
         assert w["X_train"].shape[1:] == (30, len(meta["features"]))
         assert len(w["y_test"]) == len(meta["test_units"])
         assert (tmp_path / "rep" / "eda" / name / "eda_ozet.md").exists()
+        assert (tmp_path / "rep" / f"bolmeler_{name}.md").exists()
 
     # FD002'de 6 koşul bulunmalı
     meta2 = json.loads((tmp_path / "proc" / "FD002" / "meta.json").read_text(encoding="utf-8"))

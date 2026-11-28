@@ -25,6 +25,20 @@ Komut bittiğinde ekrana özet tablo basılır ve şunu görmeniz gerekir:
 
 Testler (sahte veriyle, gerçek veri gerekmez): `python -m pytest -q`
 
+### Google Colab'da çalıştırma
+
+Tek hücrede (veri NASA'dan indirilir, kurulum gerekmez):
+
+```python
+!git clone https://github.com/reyyan16/cmapss-rul-tahmini.git
+%cd cmapss-rul-tahmini
+!mkdir -p data/raw
+!wget -q https://data.nasa.gov/docs/legacy/CMAPSSData.zip
+!unzip -q -o CMAPSSData.zip -d CMAPSS
+!cp CMAPSS/*_FD001.txt CMAPSS/*_FD002.txt data/raw/
+!python run_pipeline.py
+```
+
 ## Veri
 
 1. NASA'nın `CMAPSSData.zip` dosyasını indirin (data.nasa.gov üzerinde "CMAPSS Jet Engine Simulated Data").
@@ -52,11 +66,12 @@ Ayrıntılar: [`docs/degerlendirme_protokolu.md`](docs/degerlendirme_protokolu.m
 | Dosya | İçerik |
 |---|---|
 | `reports/pipeline_ozet.md` | Motor sayıları, pencere boyutları, sızıntı sonucu |
+| `reports/bolmeler_FD00x.md` | Hangi motorun eğitim / doğrulama / kalibrasyon kümesinde olduğu |
 | `reports/leakage_FD00x.md` | 18 maddelik sızıntı kontrol tablosu |
-| `reports/eda/FD00x/eda_ozet.md` | EDA özeti + grafikler (ömür dağılımı, sensör seçimi, sensör–RUL ilişkisi, koşullar) |
+| `reports/eda/FD00x/eda_ozet.md` | EDA özeti + veri kalitesi + grafikler (ömür dağılımı, sensör seçimi, sensör–RUL ilişkisi, koşullar) |
 | `data/processed/FD00x/windows.npz` | Model girdileri: `X_train, y_train, X_val, y_val, X_val_last, X_cal, X_test, y_test, y_raw_test, unit_*` |
 | `data/processed/FD00x/tablo_*.csv` | Normalize edilmiş satır bazlı veri (tablo modelleri için) |
-| `data/processed/FD00x/splits.json` | Hangi motorun hangi kümede olduğu |
+| `data/processed/FD00x/splits.json` | Bölmelerin makine tarafından okunan kopyası |
 | `data/processed/FD00x/meta.json` | Ayarlar, seçilen sensörler, normalizasyon istatistikleri |
 
 `windows.npz` kullanımı:

@@ -13,7 +13,7 @@ Ayarlar `src/config.py` içindedir ve her çalıştırmada `data/processed/<FD>/
 | Resmî test | `test_FDxxx.txt` + `RUL_FDxxx.txt` | NASA'nın ayırdığı motorlar | **Sadece nihai raporlama.** Model seçimi veya ayar için kullanılmaz |
 
 - Bölme **motor (unit) bazlıdır**: bir motorun tüm çevrimleri tek bir kümededir.
-- Bölme `seed=42` ile sabittir; motor numaraları `data/processed/<FD>/splits.json` içinde kayıtlıdır.
+- Bölme `seed=42` ile sabittir; motor numaraları `reports/bolmeler_<FD>.md` dosyasında listelenir.
 
 ## 2. Ön işleme (fit: yalnızca eğitim motorları)
 

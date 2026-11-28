@@ -81,11 +81,23 @@ def run_eda(name, cfg, train_raw, test_raw, train_cond, train_norm, kept, droppe
         fig.colorbar(sc, ax=ax, label="koşul")
         _save(fig, out_dir / "calisma_kosullari.png")
 
-    # 6) Özet tablo
+    # 6) Veri kalitesi (eksik değer, tekrar satır, döngü sırası)
+    def quality(df):
+        broken = df.groupby("unit")["cycle"].apply(
+            lambda c: c.iloc[0] != 1 or bool((c.diff().dropna() != 1).any())).sum()
+        return int(df.isna().sum().sum()), int(df.duplicated().sum()), int(broken)
+
+    q_tr, q_te = quality(train_raw), quality(test_raw)
+
+    # 7) Özet tablo
     short = int((test_len < cfg.window).sum())
     summary = [
         f"# EDA özeti — {name}", "",
         "| Bilgi | Değer |", "|---|---|",
+        f"| Veri kalitesi — eğitim (eksik / tekrar satır / döngü sırası bozuk motor) | "
+        f"{q_tr[0]} / {q_tr[1]} / {q_tr[2]} |",
+        f"| Veri kalitesi — test (eksik / tekrar satır / döngü sırası bozuk motor) | "
+        f"{q_te[0]} / {q_te[1]} / {q_te[2]} |",
         f"| Eğitim dosyası motor / satır | {train_raw['unit'].nunique()} / {len(train_raw)} |",
         f"| Eğitim ömrü min / ort / maks (çevrim) | {life.min()} / {life.mean():.1f} / {life.max()} |",
         f"| Resmî test motor sayısı | {test_raw['unit'].nunique()} |",
