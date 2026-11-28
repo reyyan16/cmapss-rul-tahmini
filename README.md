@@ -1,2 +1,103 @@
-# cmapss-rul-tahmini
-NASA C-MAPSS verisiyle uçak motorlarında kalan faydalı ömür (RUL) tahmini – TÜBİTAK 2209-A
+# C-MAPSS Uçak Motoru Kalan Faydalı Ömür (RUL) Tahmini
+
+Bilgisayar Projesi I — Reyyan Berat Duman, Beyza Erbay (Biruni Üniversitesi, Bilgisayar Mühendisliği)
+Danışman: Prof. Dr. Güray Yılmaz
+
+NASA C-MAPSS turbofan motor verisiyle (FD001, FD002) kalan faydalı ömür tahmini. Bu depo şu an
+**veri hattını**, **EDA'yı** ve **sızıntı kontrolünü** içeriyor (29 Kasım teslimi).
+
+## Hızlı başlangıç
+
+```bash
+# 1) Ortam
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# 2) Veriyi data/raw/ klasörüne koyun (aşağıya bakın)
+
+# 3) Tek komut
+python run_pipeline.py
+```
+
+Komut bittiğinde ekrana özet tablo basılır ve şunu görmeniz gerekir:
+`Tamam: tüm sızıntı kontrolleri geçti.`
+
+Testler (sahte veriyle, gerçek veri gerekmez): `python -m pytest -q`
+
+## Veri
+
+1. NASA'nın `CMAPSSData.zip` dosyasını indirin (data.nasa.gov üzerinde "CMAPSS Jet Engine Simulated Data").
+2. Aşağıdaki dosyaları `data/raw/` klasörüne koyun:
+
+```
+data/raw/train_FD001.txt   data/raw/test_FD001.txt   data/raw/RUL_FD001.txt
+data/raw/train_FD002.txt   data/raw/test_FD002.txt   data/raw/RUL_FD002.txt
+```
+
+Veri depoya eklenmez (`.gitignore`). Kaynak: A. Saxena, K. Goebel (2008), *Turbofan Engine Degradation
+Simulation Data Set*, NASA Ames Prognostics Data Repository.
+
+## Değerlendirme protokolü (özet)
+
+Ayrıntılar: [`docs/degerlendirme_protokolu.md`](docs/degerlendirme_protokolu.md)
+
+- Eğitim dosyasındaki motorlar **motor bazlı** ayrılır: %70 eğitim, %15 doğrulama, %15 kalibrasyon (seed=42).
+- Çalışma koşulu kümelemesi, sensör seçimi ve normalizasyon **yalnızca eğitim motorlarında** fit edilir.
+- Model seçimi ve ayar **doğrulama** kümesinde yapılır. **Resmî test seti yalnızca nihai raporlamada kullanılır.**
+- Pencere: 30 çevrim, RUL tavanı: 125. Metrikler: RMSE, MAE, NASA skoru.
+
+## Çıktılar
+
+| Dosya | İçerik |
+|---|---|
+| `reports/pipeline_ozet.md` | Motor sayıları, pencere boyutları, sızıntı sonucu |
+| `reports/leakage_FD00x.md` | 18 maddelik sızıntı kontrol tablosu |
+| `reports/eda/FD00x/eda_ozet.md` | EDA özeti + grafikler (ömür dağılımı, sensör seçimi, sensör–RUL ilişkisi, koşullar) |
+| `data/processed/FD00x/windows.npz` | Model girdileri: `X_train, y_train, X_val, y_val, X_val_last, X_cal, X_test, y_test, y_raw_test, unit_*` |
+| `data/processed/FD00x/tablo_*.csv` | Normalize edilmiş satır bazlı veri (tablo modelleri için) |
+| `data/processed/FD00x/splits.json` | Hangi motorun hangi kümede olduğu |
+| `data/processed/FD00x/meta.json` | Ayarlar, seçilen sensörler, normalizasyon istatistikleri |
+
+`windows.npz` kullanımı:
+
+```python
+import numpy as np
+d = np.load("data/processed/FD001/windows.npz")
+X_train, y_train = d["X_train"], d["y_train"]   # (pencere sayısı, 30, sensör sayısı)
+X_test,  y_test  = d["X_test"],  d["y_test"]    # motor başına 1 pencere
+```
+
+Ridge / RF / XGBoost için pencereyi düzleştirin: `X_train.reshape(len(X_train), -1)`.
+
+## Ayarları değiştirme
+
+```bash
+python run_pipeline.py --window 40 --rul-cap 130 --seed 7
+python run_pipeline.py --datasets FD001          # tek veri seti
+python run_pipeline.py --help
+```
+
+## Depo yapısı
+
+```
+run_pipeline.py          tek komutla tüm hat
+src/config.py            ayarlar
+src/data_loader.py       ham dosyaları okuma
+src/split.py             motor bazlı bölme
+src/preprocess.py        RUL etiketi, çalışma koşulu, sensör seçimi, normalizasyon
+src/windowing.py         kayan pencere
+src/leakage.py           sızıntı kontrolleri
+src/eda.py               EDA grafikleri ve özeti
+tests/                   sahte veriyle uçtan uca test
+docs/                    değerlendirme protokolü
+```
+
+## Takvim
+
+| Tarih | Teslim | Sorumlu |
+|---|---|---|
+| 29 Kasım | Veri hattı, EDA, motor bazlı bölmeler, sızıntı kontrolü | Reyyan + Beyza |
+| 6 Aralık | FD001/FD002: Ridge, RF, XGBoost; RMSE/MAE/NASA tek tabloda | Reyyan: Ridge, XGBoost · Beyza: RF, tablo |
+| 13 Aralık | LSTM ve temel model karşılaştırması | Beyza: LSTM · Reyyan: karşılaştırma |
+| 20 Aralık | Conformal aralıklar, koşul kayması deneyi, demo, rapor, final sunumu | Reyyan: conformal, rapor · Beyza: kayma, demo |
