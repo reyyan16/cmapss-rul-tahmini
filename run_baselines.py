@@ -191,11 +191,14 @@ def write_report(results: pd.DataFrame, infos: dict, args, out: Path):
     lines += ["", "Değerler: Ridge tek çalıştırma; Random Forest ve XGBoost "
               f"{len(args.seeds)} seed ({', '.join(map(str, args.seeds))}) ortalaması ± standart sapma.", ""]
 
-    lines += ["## En iyi model (resmî test RMSE)", ""]
+    lines += ["## Seçilen model (doğrulama RMSE'sine göre)", "",
+              "Model seçimi de doğrulama kümesinde yapılır; test sonucu yalnızca seçilen modelin "
+              "nihai başarımını raporlamak içindir.", ""]
     for ds, g in results.groupby("dataset", sort=False):
-        b = g.loc[g["test_RMSE_ort"].idxmin()]
-        lines.append(f"- **{ds}:** {b['model']} — RMSE {b['test_RMSE_ort']:.2f}, "
-                     f"MAE {b['test_MAE_ort']:.2f}, NASA {b['test_NASA_ort']:.1f}")
+        b = g.loc[g["val_RMSE_ort"].idxmin()]
+        lines.append(f"- **{ds}:** {b['model']} — doğrulama RMSE {b['val_RMSE_ort']:.2f} → "
+                     f"resmî test RMSE {b['test_RMSE_ort']:.2f}, MAE {b['test_MAE_ort']:.2f}, "
+                     f"NASA {b['test_NASA_ort']:.1f}")
 
     lines += ["", "## Seçilen hiperparametreler", "",
               "| Veri seti | Model | Seçilen ayar | Seçim ölçütü: doğrulama RMSE (tüm pencereler) | Süre (sn) |",
