@@ -191,14 +191,19 @@ def write_report(results: pd.DataFrame, infos: dict, args, out: Path):
     lines += ["", "Değerler: Ridge tek çalıştırma; Random Forest ve XGBoost "
               f"{len(args.seeds)} seed ({', '.join(map(str, args.seeds))}) ortalaması ± standart sapma.", ""]
 
-    lines += ["## Seçilen model (doğrulama RMSE'sine göre)", "",
-              "Model seçimi de doğrulama kümesinde yapılır; test sonucu yalnızca seçilen modelin "
-              "nihai başarımını raporlamak içindir.", ""]
+    sel = "secim_val_rmse_tum_pencereler"
+    lines += ["## Seçilen model", "",
+              "Model seçimi, hiperparametre seçimiyle aynı ölçütle yapılır: doğrulama RMSE (tüm doğrulama "
+              "pencereleri). Test sonucu yalnızca seçilen modelin nihai başarımını raporlamak içindir.", ""]
     for ds, g in results.groupby("dataset", sort=False):
-        b = g.loc[g["val_RMSE_ort"].idxmin()]
-        lines.append(f"- **{ds}:** {b['model']} — doğrulama RMSE {b['val_RMSE_ort']:.2f} → "
-                     f"resmî test RMSE {b['test_RMSE_ort']:.2f}, MAE {b['test_MAE_ort']:.2f}, "
-                     f"NASA {b['test_NASA_ort']:.1f}")
+        g = g.sort_values(sel)
+        b, second = g.iloc[0], g.iloc[1] if len(g) > 1 else None
+        line = (f"- **{ds}:** {b['model']} — seçim RMSE {b[sel]:.2f} → resmî test RMSE "
+                f"{b['test_RMSE_ort']:.2f}, MAE {b['test_MAE_ort']:.2f}, NASA {b['test_NASA_ort']:.1f}")
+        if second is not None and second[sel] - b[sel] < 0.01 * b[sel]:
+            line += (f". İkinci sıradaki {second['model']} ile fark %1'den küçük "
+                     f"({second[sel]:.2f}); iki model pratikte eşdeğerdir.")
+        lines.append(line)
 
     lines += ["", "## Seçilen hiperparametreler", "",
               "| Veri seti | Model | Seçilen ayar | Seçim ölçütü: doğrulama RMSE (tüm pencereler) | Süre (sn) |",
