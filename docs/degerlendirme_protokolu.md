@@ -28,7 +28,10 @@ Ayarlar `src/config.py` içindedir ve her çalıştırmada `data/processed/<FD>/
 - **Pencere:** 30 çevrim, adım 1; etiket pencerenin son çevrimindeki RUL değeridir.
 - **Resmî test:** motor başına yalnızca son 30 çevrimlik pencere değerlendirilir. 30 çevrimden kısa
   motorlar, ilk satırın tekrarıyla baştan doldurulur (FD002'de bu tür motorlar vardır).
-- Doğrulamada iki görünüm raporlanır: tüm pencereler (`val`) ve motor başına son pencere (`val_last`, testle aynı biçim).
+- **Doğrulama:** model seçimi tüm doğrulama pencereleri üzerinden RMSE ile yapılır. Doğrulama motorları
+  arızaya kadar çalıştığından son pencerede RUL hep 0'dır; bu yüzden raporlanan doğrulama metrikleri,
+  resmî testteki rastgele kesilmiş motorları taklit etmek için her doğrulama motorunun 5 rastgele kesim
+  noktasındaki pencerelerden hesaplanır (seed 42).
 
 ## 4. Metrikler
 
@@ -42,7 +45,16 @@ Ayarlar `src/config.py` içindedir ve her çalıştırmada `data/processed/<FD>/
 `python run_pipeline.py` her çalıştığında 18 kontrol yapılır; sonuçlar `reports/leakage_<FD>.md` dosyasına yazılır.
 Bir kontrol başarısız olursa hat hata koduyla durur.
 
-## 6. Önceki sonuçlar hakkında not
+## 6. Temel modeller (6 Aralık)
 
-Ara sunumdaki RF sonucu doğrulama ayrımı ve pencereleme olmadan elde edilmişti. Bu sonuç geçersiz sayılır ve
-6 Aralık teslimine kadar bu protokolle yeniden üretilecektir.
+- **Girdi:** her 30 çevrimlik pencereden sensör başına 4 özet (son değer, ortalama, std, eğim) → 56 özellik.
+  Bu dönüşümün veriden öğrenilen parametresi yoktur.
+- **Ayar ızgaraları:** Ridge `alpha ∈ {0.1, 1, 10, 100}`; RF `max_depth ∈ {10, 20}` × `min_samples_leaf ∈ {2, 8}`
+  (100 ağaç); XGBoost `max_depth ∈ {3, 5}` × `n_estimators ∈ {300, 600}` (öğrenme oranı 0,05).
+- Seçilen ayarla RF ve XGBoost 3 seed (0, 1, 2) ile yeniden eğitilir; test seti yalnızca bu adımda kullanılır.
+- Komut: `python run_baselines.py` → `reports/baselines.md`
+
+## 7. Önceki sonuçlar hakkında not
+
+Ara sunumdaki RF sonucu doğrulama ayrımı ve pencereleme olmadan elde edilmişti. Bu sonuç geçersiz sayılmış,
+yerine bu protokolle üretilen `reports/baselines.md` sonuçları geçmiştir.

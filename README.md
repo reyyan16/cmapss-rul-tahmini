@@ -3,8 +3,12 @@
 Bilgisayar Projesi I — Reyyan Berat Duman, Beyza Erbay (Biruni Üniversitesi, Bilgisayar Mühendisliği)
 Danışman: Prof. Dr. Güray Yılmaz
 
-NASA C-MAPSS turbofan motor verisiyle (FD001, FD002) kalan faydalı ömür tahmini. Bu depo şu an
-**veri hattını**, **EDA'yı** ve **sızıntı kontrolünü** içeriyor (29 Kasım teslimi).
+NASA C-MAPSS turbofan motor verisiyle (FD001, FD002) kalan faydalı ömür tahmini.
+
+| Teslim | İçerik | Komut | Sonuç |
+|---|---|---|---|
+| 29 Kasım | Veri hattı, EDA, motor bazlı bölmeler, sızıntı kontrolü | `python run_pipeline.py` | `reports/pipeline_ozet.md` |
+| 6 Aralık | Ridge, Random Forest, XGBoost karşılaştırması | `python run_baselines.py` | [`reports/baselines.md`](reports/baselines.md) |
 
 ## Hızlı başlangıç
 
@@ -16,12 +20,15 @@ pip install -r requirements.txt
 
 # 2) Veriyi data/raw/ klasörüne koyun (aşağıya bakın)
 
-# 3) Tek komut
+# 3) Veri hattı (29 Kasım)
 python run_pipeline.py
+
+# 4) Temel modeller (6 Aralık) — Colab'da ~3-5 dk
+python run_baselines.py
 ```
 
-Komut bittiğinde ekrana özet tablo basılır ve şunu görmeniz gerekir:
-`Tamam: tüm sızıntı kontrolleri geçti.`
+Veri hattı bittiğinde `Tamam: tüm sızıntı kontrolleri geçti.`, temel modeller bittiğinde
+`Tamam. Tablo: reports/baselines.md` yazısını görmeniz gerekir.
 
 Testler (sahte veriyle, gerçek veri gerekmez): `python -m pytest -q`
 
@@ -37,6 +44,7 @@ Tek hücrede (veri NASA'dan indirilir, kurulum gerekmez):
 !unzip -q -o CMAPSSData.zip -d CMAPSS
 !cp CMAPSS/*_FD001.txt CMAPSS/*_FD002.txt data/raw/
 !python run_pipeline.py
+!python run_baselines.py
 ```
 
 ## Veri
@@ -69,6 +77,9 @@ Ayrıntılar: [`docs/degerlendirme_protokolu.md`](docs/degerlendirme_protokolu.m
 | `reports/bolmeler_FD00x.md` | Hangi motorun eğitim / doğrulama / kalibrasyon kümesinde olduğu |
 | `reports/leakage_FD00x.md` | 18 maddelik sızıntı kontrol tablosu |
 | `reports/eda/FD00x/eda_ozet.md` | EDA özeti + veri kalitesi + grafikler (ömür dağılımı, sensör seçimi, sensör–RUL ilişkisi, koşullar) |
+| `reports/baselines.md` | Ridge / RF / XGBoost sonuç tablosu (RMSE, MAE, NASA; doğrulama ve test ayrı), seçilen ayarlar |
+| `reports/baselines.csv`, `reports/baselines_izgara.csv` | Sonuçların ve denenen tüm ayarların CSV kopyası |
+| `reports/baselines/` | Test tahmin–gerçek grafikleri |
 | `data/processed/FD00x/windows.npz` | Model girdileri: `X_train, y_train, X_val, y_val, X_val_last, X_cal, X_test, y_test, y_raw_test, unit_*` |
 | `data/processed/FD00x/tablo_*.csv` | Normalize edilmiş satır bazlı veri (tablo modelleri için) |
 | `data/processed/FD00x/splits.json` | Bölmelerin makine tarafından okunan kopyası |
@@ -83,7 +94,8 @@ X_train, y_train = d["X_train"], d["y_train"]   # (pencere sayısı, 30, sensör
 X_test,  y_test  = d["X_test"],  d["y_test"]    # motor başına 1 pencere
 ```
 
-Ridge / RF / XGBoost için pencereyi düzleştirin: `X_train.reshape(len(X_train), -1)`.
+Ridge / RF / XGBoost, pencerelerin özetlerini kullanır (`src/features.py`: sensör başına son değer,
+ortalama, std, eğim).
 
 ## Ayarları değiştirme
 
@@ -96,8 +108,11 @@ python run_pipeline.py --help
 ## Depo yapısı
 
 ```
-run_pipeline.py          tek komutla tüm hat
+run_pipeline.py          tek komutla veri hattı (29 Kasım)
+run_baselines.py         tek komutla temel modeller (6 Aralık)
 src/config.py            ayarlar
+src/features.py          pencere özetleri (tablo modelleri için)
+src/metrics.py           RMSE, MAE, NASA skoru
 src/data_loader.py       ham dosyaları okuma
 src/split.py             motor bazlı bölme
 src/preprocess.py        RUL etiketi, çalışma koşulu, sensör seçimi, normalizasyon
