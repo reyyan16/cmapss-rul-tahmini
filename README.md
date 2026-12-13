@@ -9,6 +9,7 @@ NASA C-MAPSS turbofan motor verisiyle (FD001, FD002) kalan faydalı ömür tahmi
 |---|---|---|---|
 | 29 Kasım | Veri hattı, EDA, motor bazlı bölmeler, sızıntı kontrolü | `python run_pipeline.py` | `reports/pipeline_ozet.md` |
 | 6 Aralık | Ridge, Random Forest, XGBoost karşılaştırması | `python run_baselines.py` | [`reports/baselines.md`](reports/baselines.md) |
+| 13 Aralık | LSTM ve temel modellerle karşılaştırma | `python run_lstm.py` → `python run_compare.py` | [`reports/karsilastirma.md`](reports/karsilastirma.md) |
 
 ## Hızlı başlangıç
 
@@ -25,10 +26,14 @@ python run_pipeline.py
 
 # 4) Temel modeller (6 Aralık) — Colab'da ~3-5 dk
 python run_baselines.py
+
+# 5) LSTM ve karşılaştırma (13 Aralık) — Colab GPU ile ~10-15 dk
+python run_lstm.py
+python run_compare.py
 ```
 
 Veri hattı bittiğinde `Tamam: tüm sızıntı kontrolleri geçti.`, temel modeller bittiğinde
-`Tamam. Tablo: reports/baselines.md` yazısını görmeniz gerekir.
+`Tamam. Tablo: reports/baselines.md`, karşılaştırma bittiğinde `Tamam. Tablo: reports/karsilastirma.md` yazısını görmeniz gerekir.
 
 Testler (sahte veriyle, gerçek veri gerekmez): `python -m pytest -q`
 
@@ -45,7 +50,11 @@ Tek hücrede (veri NASA'dan indirilir, kurulum gerekmez):
 !cp CMAPSS/*_FD001.txt CMAPSS/*_FD002.txt data/raw/
 !python run_pipeline.py
 !python run_baselines.py
+!python run_lstm.py
+!python run_compare.py
 ```
+
+LSTM için Colab'da *Çalışma zamanı → Çalışma zamanı türünü değiştir → GPU* seçin (CPU'da da çalışır, daha yavaş).
 
 ## Veri
 
@@ -80,6 +89,9 @@ Ayrıntılar: [`docs/degerlendirme_protokolu.md`](docs/degerlendirme_protokolu.m
 | `reports/baselines.md` | Ridge / RF / XGBoost sonuç tablosu (RMSE, MAE, NASA; doğrulama ve test ayrı), seçilen ayarlar |
 | `reports/baselines.csv`, `reports/baselines_izgara.csv` | Sonuçların ve denenen tüm ayarların CSV kopyası |
 | `reports/baselines/` | Test tahmin–gerçek grafikleri |
+| `reports/lstm.md`, `reports/lstm.csv`, `reports/lstm_izgara.csv` | LSTM sonuçları ve denenen ayarlar |
+| `reports/lstm/` | LSTM öğrenme eğrisi ve test tahmin–gerçek grafiği |
+| `reports/karsilastirma.md`, `reports/karsilastirma.csv` | Tüm modeller tek tabloda; seçim doğrulamada, test ayrı; LSTM–XGBoost farkı (%1 kuralı) |
 | `data/processed/FD00x/windows.npz` | Model girdileri: `X_train, y_train, X_val, y_val, X_val_last, X_cal, X_test, y_test, y_raw_test, unit_*` |
 | `data/processed/FD00x/tablo_*.csv` | Normalize edilmiş satır bazlı veri (tablo modelleri için) |
 | `data/processed/FD00x/splits.json` | Bölmelerin makine tarafından okunan kopyası |
@@ -110,6 +122,9 @@ python run_pipeline.py --help
 ```
 run_pipeline.py          tek komutla veri hattı (29 Kasım)
 run_baselines.py         tek komutla temel modeller (6 Aralık)
+run_lstm.py              LSTM (13 Aralık)
+run_compare.py           LSTM ve temel modellerin karşılaştırması (13 Aralık)
+src/protocol.py          ortak protokol: doğrulama kesimleri, seçim ölçütü, protokol izi
 src/config.py            ayarlar
 src/features.py          pencere özetleri (tablo modelleri için)
 src/metrics.py           RMSE, MAE, NASA skoru

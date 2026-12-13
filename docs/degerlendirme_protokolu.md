@@ -1,6 +1,7 @@
 # Değerlendirme Protokolü
 
 Bu protokol, projedeki **tüm modeller** (Ridge, Random Forest, XGBoost, LSTM) için aynen uygulanır.
+Ortak kısımlar (doğrulama kesimleri, seçim ölçütü, eşdeğerlik eşiği) `src/protocol.py` içindedir.
 Ayarlar `src/config.py` içindedir ve her çalıştırmada `data/processed/<FD>/meta.json` dosyasına kaydedilir.
 
 ## 1. Veri kümeleri
@@ -54,7 +55,22 @@ Bir kontrol başarısız olursa hat hata koduyla durur.
 - Seçilen ayarla RF ve XGBoost 3 seed (0, 1, 2) ile yeniden eğitilir; test seti yalnızca bu adımda kullanılır.
 - Komut: `python run_baselines.py` → `reports/baselines.md`
 
-## 7. Önceki sonuçlar hakkında not
+## 7. LSTM ve karşılaştırma (13 Aralık)
+
+- **Aynı protokol:** LSTM aynı `windows.npz` dosyasını kullanır → aynı motor ayrımı, pencere (30) ve RUL tavanı (125).
+  Doğrulama kesimleri ve seçim ölçütü `src/protocol.py` içinde tanımlıdır ve tüm modellerde ortaktır.
+- **Girdi:** ham (normalize) 30 çevrimlik pencere; özet özellik yok.
+- **Ayar ızgarası:** gizli boyut ∈ {32, 64} × katman ∈ {1, 2}; dropout 0,2, Adam (lr 0,001), batch 256,
+  en çok 60 epoch, erken durdurma sabrı 8 epoch.
+- **Seçim ve erken durdurma:** doğrulama RMSE (tüm doğrulama pencereleri) — temel modellerle aynı ölçüt.
+  Seçilen ayar 3 seed (0, 1, 2) ile yeniden eğitilir; test seti yalnızca bu adımda kullanılır.
+- **Protokol izi:** her sonuç satırına motor ayrımı + doğrulama kesimleri + pencere + RUL tavanı + seçim ölçütünden
+  üretilen kısa bir iz yazılır. `run_compare.py`, izler farklıysa tabloyu üretmeden durur.
+- **Yorum kuralı:** iki model arasındaki göreli fark %1'in altındaysa modeller **eşdeğer** sayılır; üstünlük
+  olarak yorumlanmaz. Fark seed standart sapmaları içinde kalıyorsa bu da ayrıca belirtilir.
+- Komut: `python run_lstm.py` → `python run_compare.py` → `reports/karsilastirma.md`
+
+## 8. Önceki sonuçlar hakkında not
 
 Ara sunumdaki RF sonucu doğrulama ayrımı ve pencereleme olmadan elde edilmişti. Bu sonuç geçersiz sayılmış,
 yerine bu protokolle üretilen `reports/baselines.md` sonuçları geçmiştir.

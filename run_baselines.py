@@ -30,10 +30,10 @@ from sklearn.preprocessing import StandardScaler  # noqa: E402
 
 from src.features import window_features  # noqa: E402
 from src.metrics import all_metrics, rmse  # noqa: E402
+from src.protocol import EQUIVALENCE_TOL, SEARCH_SEED, VAL_CUTS, load_processed  # noqa: E402
+from src.protocol import val_cut_indices  # noqa: E402,F401  (testler buradan çağırıyor)
 
 MODEL_NAMES = {"ridge": "Ridge", "rf": "Random Forest", "xgb": "XGBoost"}
-SEARCH_SEED = 42
-VAL_CUTS = 5  # doğrulama motoru başına rastgele kesim noktası
 
 GRIDS = {
     "ridge": {"alpha": [0.1, 1.0, 10.0, 100.0]},
@@ -74,27 +74,14 @@ def fmt(mean, std, digits):
 
 
 def load_dataset(processed_dir: Path, name: str):
-    path = processed_dir / name / "windows.npz"
-    if not path.exists():
-        raise FileNotFoundError(f"{path} bulunamadı. Önce 'python run_pipeline.py' çalıştırın.")
-    d = np.load(path)
-    meta = json.loads((processed_dir / name / "meta.json").read_text(encoding="utf-8"))
+    d, meta, idx, fp = load_processed(processed_dir, name)
     data = {k: (window_features(d[f"X_{k}"]), d[f"y_{k}"]) for k in ("train", "val", "test")}
     # Doğrulama motorları arızaya kadar çalışır (son pencerede RUL hep 0). Resmî test gibi
     # rastgele kesilmiş motorları taklit etmek için her doğrulama motorundan sabit seed ile
-    # VAL_CUTS adet rastgele kesim noktası (pencere) seçilir.
-    idx = val_cut_indices(d["unit_val"], VAL_CUTS, SEARCH_SEED)
+    # VAL_CUTS adet rastgele kesim noktası (pencere) seçilir (src/protocol.py, LSTM ile ortak).
     data["val_eval"] = (data["val"][0][idx], data["val"][1][idx])
+    meta["protokol_izi"] = fp
     return data, meta
-
-
-def val_cut_indices(units: np.ndarray, n_cuts: int, seed: int) -> np.ndarray:
-    rng = np.random.default_rng(seed)
-    picks = []
-    for u in np.unique(units):
-        pos = np.flatnonzero(units == u)
-        picks.append(np.sort(rng.choice(pos, size=min(n_cuts, len(pos)), replace=False)))
-    return np.concatenate(picks)
 
 
 def run_dataset(name, args, grids):
@@ -131,7 +118,7 @@ def run_dataset(name, args, grids):
         df = pd.DataFrame(per_seed)
         res = {"dataset": name, "model": MODEL_NAMES[m], "params": json.dumps(best),
                "secim_val_rmse_tum_pencereler": round(best_score, 3), "n_seed": len(seeds),
-               "sure_sn": round(time.time() - t0, 1)}
+               "sure_sn": round(time.time() - t0, 1), "protokol_izi": meta["protokol_izi"]}
         for c in df.columns:
             res[f"{c}_ort"] = df[c].mean()
             res[f"{c}_std"] = df[c].std(ddof=1) if len(df) > 1 else np.nan
@@ -200,7 +187,7 @@ def write_report(results: pd.DataFrame, infos: dict, args, out: Path):
         b, second = g.iloc[0], g.iloc[1] if len(g) > 1 else None
         line = (f"- **{ds}:** {b['model']} — seçim RMSE {b[sel]:.2f} → resmî test RMSE "
                 f"{b['test_RMSE_ort']:.2f}, MAE {b['test_MAE_ort']:.2f}, NASA {b['test_NASA_ort']:.1f}")
-        if second is not None and second[sel] - b[sel] < 0.01 * b[sel]:
+        if second is not None and second[sel] - b[sel] < EQUIVALENCE_TOL * b[sel]:
             line += (f". İkinci sıradaki {second['model']} ile fark %1'den küçük "
                      f"({second[sel]:.2f}); iki model pratikte eşdeğerdir.")
         lines.append(line)
