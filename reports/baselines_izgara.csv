@@ -1,0 +1,25 @@
+dataset,model,params,val_rmse_tum_pencereler
+FD001,Ridge,"{""alpha"": 0.1}",17.77
+FD001,Ridge,"{""alpha"": 1.0}",17.766
+FD001,Ridge,"{""alpha"": 10.0}",17.732
+FD001,Ridge,"{""alpha"": 100.0}",17.593
+FD001,Random Forest,"{""max_depth"": 10, ""min_samples_leaf"": 2}",13.367
+FD001,Random Forest,"{""max_depth"": 10, ""min_samples_leaf"": 8}",13.384
+FD001,Random Forest,"{""max_depth"": 20, ""min_samples_leaf"": 2}",13.113
+FD001,Random Forest,"{""max_depth"": 20, ""min_samples_leaf"": 8}",13.012
+FD001,XGBoost,"{""max_depth"": 3, ""n_estimators"": 300}",12.949
+FD001,XGBoost,"{""max_depth"": 3, ""n_estimators"": 600}",13.197
+FD001,XGBoost,"{""max_depth"": 5, ""n_estimators"": 300}",13.263
+FD001,XGBoost,"{""max_depth"": 5, ""n_estimators"": 600}",13.438
+FD002,Ridge,"{""alpha"": 0.1}",17.892
+FD002,Ridge,"{""alpha"": 1.0}",17.892
+FD002,Ridge,"{""alpha"": 10.0}",17.891
+FD002,Ridge,"{""alpha"": 100.0}",17.884
+FD002,Random Forest,"{""max_depth"": 10, ""min_samples_leaf"": 2}",16.431
+FD002,Random Forest,"{""max_depth"": 10, ""min_samples_leaf"": 8}",16.329
+FD002,Random Forest,"{""max_depth"": 20, ""min_samples_leaf"": 2}",16.024
+FD002,Random Forest,"{""max_depth"": 20, ""min_samples_leaf"": 8}",16.02
+FD002,XGBoost,"{""max_depth"": 3, ""n_estimators"": 300}",15.605
+FD002,XGBoost,"{""max_depth"": 3, ""n_estimators"": 600}",15.658
+FD002,XGBoost,"{""max_depth"": 5, ""n_estimators"": 300}",15.714
+FD002,XGBoost,"{""max_depth"": 5, ""n_estimators"": 600}",15.899

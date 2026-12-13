@@ -1,0 +1,7 @@
+dataset,model,params,secim_val_rmse_tum_pencereler,n_seed,sure_sn,protokol_izi,val_RMSE_ort,val_RMSE_std,val_MAE_ort,val_MAE_std,val_NASA_ort,val_NASA_std,test_RMSE_ort,test_RMSE_std,test_MAE_ort,test_MAE_std,test_NASA_ort,test_NASA_std
+FD001,Ridge,"{""alpha"": 100.0}",17.593,1,0.1,02ffb33d3e8f,16.2242,,13.0458,,337.4837,,15.2486,,12.3522,,420.7488,
+FD001,Random Forest,"{""max_depth"": 20, ""min_samples_leaf"": 8}",13.012,3,128.8,02ffb33d3e8f,12.6933,0.2023,8.5995,0.1035,264.2166,16.7437,11.7821,0.1213,8.9715,0.0502,220.591,4.7902
+FD001,XGBoost,"{""max_depth"": 3, ""n_estimators"": 300}",12.949,3,14.8,02ffb33d3e8f,13.2617,0.0822,9.2543,0.1394,281.2566,4.1961,12.0645,0.2674,9.1198,0.3319,227.1744,14.9831
+FD002,Ridge,"{""alpha"": 100.0}",17.884,1,0.2,70d5906c349c,17.3745,,13.8457,,1265.5116,,16.7196,,13.3817,,1370.3259,
+FD002,Random Forest,"{""max_depth"": 20, ""min_samples_leaf"": 8}",16.02,3,377.8,70d5906c349c,16.1732,0.1011,11.9184,0.0626,1294.5596,96.2727,14.0029,0.1528,10.1718,0.0846,923.1891,45.0784
+FD002,XGBoost,"{""max_depth"": 3, ""n_estimators"": 300}",15.605,3,24.1,70d5906c349c,15.9808,0.1435,11.9012,0.1424,1254.339,51.2743,14.1803,0.028,10.447,0.0035,901.2486,11.4115

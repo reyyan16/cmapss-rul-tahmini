@@ -1,0 +1,9 @@
+dataset,model,params,en_iyi_epoch,val_rmse_tum_pencereler
+FD001,LSTM,"{""hidden"": 32, ""layers"": 1}",23,13.491
+FD001,LSTM,"{""hidden"": 32, ""layers"": 2}",17,13.415
+FD001,LSTM,"{""hidden"": 64, ""layers"": 1}",12,12.664
+FD001,LSTM,"{""hidden"": 64, ""layers"": 2}",11,13.401
+FD002,LSTM,"{""hidden"": 32, ""layers"": 1}",16,15.942
+FD002,LSTM,"{""hidden"": 32, ""layers"": 2}",11,16.19
+FD002,LSTM,"{""hidden"": 64, ""layers"": 1}",10,15.768
+FD002,LSTM,"{""hidden"": 64, ""layers"": 2}",9,15.952
