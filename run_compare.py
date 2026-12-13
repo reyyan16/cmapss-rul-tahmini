@@ -53,9 +53,11 @@ def verdict(a_name, a, b_name, b, a_std=np.nan, b_std=np.nan) -> str:
         lo, hi = hi, lo
     rel = relative_diff(lo[1], hi[1])
     if rel < EQUIVALENCE_TOL:
-        return (f"fark %{rel * 100:.1f} (< %{EQUIVALENCE_TOL * 100:.0f}) → **eşdeğer**; "
+        return (f"fark %{rel * 100:.2f} (< %{EQUIVALENCE_TOL * 100:.0f}) → **eşdeğer**; "
                 "üstünlük olarak yorumlanmaz")
-    text = f"{lo[0]} %{rel * 100:.1f} daha düşük ({lo[1]:.2f} vs {hi[1]:.2f})"
+    text = f"{lo[0]} %{rel * 100:.2f} daha düşük ({lo[1]:.2f} vs {hi[1]:.2f})"
+    if rel < 1.5 * EQUIVALENCE_TOL:
+        text += f"; %{EQUIVALENCE_TOL * 100:.0f} sınırına çok yakın, güçlü üstünlük olarak yorumlanmamalı"
     spread = np.nansum([a_std, b_std])
     if spread and abs(a - b) <= spread:
         text += f"; ancak fark seed değişkenliği (±{spread:.2f}) içinde, kesin üstünlük denmemeli"
@@ -83,11 +85,18 @@ def build_report(df: pd.DataFrame, cap: int) -> list[str]:
               f"kesimler). Test: resmî test, motor başına son pencere. Ridge tek çalıştırma; diğerleri 3 seed "
               f"ortalaması ± std. Protokol izi: `{g['protokol_izi'].iloc[0]}` (tüm satırlarda aynı).", ""]
 
-        b, s2 = g.iloc[0], g.iloc[1] if len(g) > 1 else None
+        b = g.iloc[0]
         L.append(f"**Seçilen model (doğrulama):** {b['model']} (seçim RMSE {b[SEL]:.2f}).")
-        if s2 is not None and relative_diff(b[SEL], s2[SEL]) < EQUIVALENCE_TOL:
-            L.append(f"İkinci sıradaki {s2['model']} ile fark %{relative_diff(b[SEL], s2[SEL]) * 100:.1f}; "
-                     "%1'in altında olduğu için iki model eşdeğer kabul edilir, sıralama üstünlük olarak yorumlanmaz.")
+        # %1 kuralı: seçim ölçütünde birbirine %1'den yakın TÜM model çiftleri
+        pairs = []
+        for i in range(len(g)):
+            for j in range(i + 1, len(g)):
+                rel = relative_diff(g.loc[i, SEL], g.loc[j, SEL])
+                if rel < EQUIVALENCE_TOL:
+                    pairs.append(f"{g.loc[i, 'model']} – {g.loc[j, 'model']} (%{rel * 100:.2f})")
+        if pairs:
+            L.append("Seçim ölçütünde farkı %1'in altında kalan modeller **eşdeğer** kabul edilir; tablodaki "
+                     "sıraları üstünlük olarak yorumlanmaz: " + ", ".join(pairs) + ".")
         L.append("")
 
         m = g.set_index("model")

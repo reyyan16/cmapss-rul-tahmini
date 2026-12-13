@@ -175,7 +175,9 @@ def write_report(results: pd.DataFrame, infos: dict, args, out: Path):
                  for s in ("val", "test") for k in ("RMSE", "MAE", "NASA")]
         lines.append(f"| {r['dataset']} | {r['model']} | " + " | ".join(cells) + " |")
 
-    lines += ["", "Değerler: Ridge tek çalıştırma; Random Forest ve XGBoost "
+    cap0 = next(iter(infos.values()))["rul_cap"]
+    lines += ["", f"*RUL {cap0} çevrimde kırpılmıştır (eğitim hedefi ve değerlendirme etiketi).*",
+              "", "Değerler: Ridge tek çalıştırma; Random Forest ve XGBoost "
               f"{len(args.seeds)} seed ({', '.join(map(str, args.seeds))}) ortalaması ± standart sapma.", ""]
 
     sel = "secim_val_rmse_tum_pencereler"

@@ -18,12 +18,13 @@ Model seçimi yalnızca doğrulama setinde, tek ölçütle yapıldı: **doğrula
 Doğrulama sütunları: doğrulama motoru başına 5 rastgele kesim (tüm modellerde aynı kesimler). Test: resmî test, motor başına son pencere. Ridge tek çalıştırma; diğerleri 3 seed ortalaması ± std. Protokol izi: `02ffb33d3e8f` (tüm satırlarda aynı).
 
 **Seçilen model (doğrulama):** LSTM (seçim RMSE 12.66).
+Seçim ölçütünde farkı %1'in altında kalan modeller **eşdeğer** kabul edilir; tablodaki sıraları üstünlük olarak yorumlanmaz: XGBoost – Random Forest (%0.49).
 
 **LSTM – XGBoost:**
 
-- Doğrulama (seçim ölçütü): LSTM %2.3 daha düşük (12.66 vs 12.95)
-- Doğrulama RMSE (kesimler): XGBoost %10.2 daha düşük (13.26 vs 14.62)
-- Resmî test RMSE (yalnızca raporlama): XGBoost %16.9 daha düşük (12.06 vs 14.10)
+- Doğrulama (seçim ölçütü): LSTM %2.25 daha düşük (12.66 vs 12.95)
+- Doğrulama RMSE (kesimler): XGBoost %10.25 daha düşük (13.26 vs 14.62)
+- Resmî test RMSE (yalnızca raporlama): XGBoost %16.86 daha düşük (12.06 vs 14.10)
 
 ## FD002
 
@@ -42,9 +43,9 @@ Doğrulama sütunları: doğrulama motoru başına 5 rastgele kesim (tüm modell
 
 **LSTM – XGBoost:**
 
-- Doğrulama (seçim ölçütü): XGBoost %1.0 daha düşük (15.61 vs 15.77)
-- Doğrulama RMSE (kesimler): fark %0.5 (< %1) → **eşdeğer**; üstünlük olarak yorumlanmaz
-- Resmî test RMSE (yalnızca raporlama): XGBoost %1.4 daha düşük (14.18 vs 14.38)
+- Doğrulama (seçim ölçütü): XGBoost %1.04 daha düşük (15.61 vs 15.77); %1 sınırına çok yakın, güçlü üstünlük olarak yorumlanmamalı
+- Doğrulama RMSE (kesimler): fark %0.51 (< %1) → **eşdeğer**; üstünlük olarak yorumlanmaz
+- Resmî test RMSE (yalnızca raporlama): XGBoost %1.39 daha düşük (14.18 vs 14.38); %1 sınırına çok yakın, güçlü üstünlük olarak yorumlanmamalı
 
 ## Notlar
 

@@ -13,6 +13,8 @@ Komut: `python run_baselines.py` · Protokol: [`docs/degerlendirme_protokolu.md`
 | FD002 | Random Forest | 16.17 ± 0.10 | 11.92 ± 0.06 | 1294.6 ± 96.3 | 14.00 ± 0.15 | 10.17 ± 0.08 | 923.2 ± 45.1 |
 | FD002 | XGBoost | 15.98 ± 0.14 | 11.90 ± 0.14 | 1254.3 ± 51.3 | 14.18 ± 0.03 | 10.45 ± 0.00 | 901.2 ± 11.4 |
 
+*RUL 125 çevrimde kırpılmıştır (eğitim hedefi ve değerlendirme etiketi).*
+
 Değerler: Ridge tek çalıştırma; Random Forest ve XGBoost 3 seed (0, 1, 2) ortalaması ± standart sapma.
 
 ## Seçilen model
